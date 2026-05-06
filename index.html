@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CardVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg: #f0ede8;
+  --bg2: #e8e4de;
+  --surface: #ffffff;
+  --surface2: #f7f4f0;
+  --border: #ddd9d2;
+  --text: #1a1714;
+  --text2: #7a7570;
+  --text3: #b0aba4;
+  --accent: #2d2a26;
+  --green: #1e7b4b;
+  --green-bg: #e8f5ee;
+  --red: #c0392b;
+  --red-bg: #fde9e7;
+  --yellow: #b87a00;
+  --yellow-bg: #fef3dc;
+  --blue: #1a5fa8;
+  --rupay-a: #0f1923; --rupay-b: #1a3a5c; --rupay-c: #0d6ebc;
+  --visa-a: #1a1f71; --visa-b: #2d3496; --visa-c: #4a52d4;
+  --master-a: #1a0a00; --master-b: #7b0000; --master-c: #c0392b;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.page { display:none; min-height:100vh; flex-direction:column; }
+.page.active { display:flex; }
+
+/* ══════════ HOME ══════════ */
+#page-home { background: var(--bg); }
+
+.home-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 52px 20px 16px;
+}
+.home-greeting { font-size:0.78rem; color:var(--text2); }
+.home-title { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:800; color:var(--text); margin-top:2px; }
+.notif-btn {
+  width:40px; height:40px; border-radius:50%;
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem; cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,0.07);
+}
+
+/* Net Banner */
+.net-banner {
+  margin: 8px 20px 0;
+  background: linear-gradient(135deg, #1a1060 0%, #6c2fa0 40%, #c2386a 72%, #f4845a 100%);
+  border-radius: 22px;
+  padding: 22px 24px;
+  color: #fff;
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(108,47,160,0.35);
+}
+.net-banner::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:180px; height:180px; border-radius:50%;
+  background: radial-gradient(circle, rgba(244,132,90,0.35) 0%, transparent 70%);
+}
+.net-banner::after {
+  content:''; position:absolute; bottom:-60px; left:-20px;
+  width:200px; height:200px; border-radius:50%;
+  background: radial-gradient(circle, rgba(26,16,96,0.5) 0%, transparent 70%);
+}
+.nb-label { font-size:0.7rem; opacity:0.7; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:4px; position:relative; z-index:1; }
+.nb-amount { font-family:'Syne',sans-serif; font-size:2.1rem; font-weight:800; margin-bottom:18px; letter-spacing:-0.5px; position:relative; z-index:1; text-shadow:0 2px 12px rgba(0,0,0,0.18); }
+.nb-row { display:flex; gap:0; position:relative; z-index:1; }
+.nb-stat { flex:1; border-left:1px solid rgba(255,255,255,0.18); padding-left:14px; }
+.nb-stat:first-child { border-left:none; padding-left:0; }
+.nb-stat-label { font-size:0.65rem; opacity:0.6; margin-bottom:2px; }
+.nb-stat-val { font-size:0.9rem; font-weight:600; }
+
+/* Section header */
+.sh {
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 24px 20px 12px;
+}
+.sh-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; }
+.sh-action { font-size:0.78rem; color:var(--text2); cursor:pointer; background:none; border:none; font-family:'Inter',sans-serif; }
+
+/* Pills */
+.pills { display:flex; gap:10px; padding:0 20px; overflow-x:auto; scrollbar-width:none; }
+.pills::-webkit-scrollbar { display:none; }
+.pill {
+  flex-shrink:0; background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:14px 16px; min-width:128px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.pill-label { font-size:0.65rem; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+.pill-val { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--text); }
+.badge { display:inline-block; font-size:0.62rem; font-weight:600; padding:2px 7px; border-radius:20px; margin-top:4px; }
+.badge.g { background:var(--green-bg); color:var(--green); }
+.badge.r { background:var(--red-bg); color:var(--red); }
+.badge.y { background:var(--yellow-bg); color:var(--yellow); }
+
+/* Carousel */
+.carousel { display:flex; gap:14px; padding:0 20px; overflow-x:auto; scrollbar-width:none; }
+.carousel::-webkit-scrollbar { display:none; }
+
+.cc {
+  flex-shrink:0; width:272px; height:200px;
+  border-radius:20px; padding:16px 18px;
+  position:relative; overflow:hidden; cursor:pointer;
+  transition:transform 0.18s;
+  box-shadow:0 8px 28px rgba(0,0,0,0.2);
+  display:flex; flex-direction:column; justify-content:space-between;
+}
+.cc:active { transform:scale(0.97); }
+.cc.rupay      { background:linear-gradient(135deg,var(--rupay-a),var(--rupay-b),var(--rupay-c)); }
+.cc.visa       { background:linear-gradient(135deg,var(--visa-a),var(--visa-b),var(--visa-c)); }
+.cc.mastercard { background:linear-gradient(135deg,var(--master-a),var(--master-b),var(--master-c)); }
+.cc::before { content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.07); }
+.cc::after  { content:'';position:absolute;bottom:-60px;left:-10px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,0.04); }
+.cc-top { display:flex; justify-content:space-between; align-items:flex-start; }
+.cc-chip { font-size:1rem; opacity:0.75; }
+.cc-num { font-family:'Syne',sans-serif; font-size:0.82rem; letter-spacing:3px; color:rgba(255,255,255,0.85); margin:8px 0 6px; }
+.cc-mid { display:flex; justify-content:space-between; align-items:flex-end; }
+.cc-holder { font-size:0.65rem; color:rgba(255,255,255,0.65); text-transform:uppercase; letter-spacing:1px; }
+.cc-right { text-align:right; }
+.cc-bank { font-size:0.62rem; color:rgba(255,255,255,0.6); }
+.cc-type { font-size:0.68rem; font-weight:700; color:rgba(255,255,255,0.9); }
+.cc-dates {
+  display:flex;
+  background:rgba(0,0,0,0.22); backdrop-filter:blur(4px);
+  border-radius:10px; overflow:hidden;
+  border:1px solid rgba(255,255,255,0.1);
+}
+.cc-date-item { flex:1; padding:5px 10px; text-align:center; }
+.cc-date-item:first-child { border-right:1px solid rgba(255,255,255,0.1); }
+.cc-date-lbl { font-size:0.52rem; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:2px; }
+.cc-date-val { font-size:0.68rem; font-weight:600; color:rgba(255,255,255,0.92); }
+.cc-owed {
+  position:absolute; top:14px; right:14px;
+  background:rgba(0,0,0,0.3); backdrop-filter:blur(4px);
+  border-radius:10px; padding:4px 9px;
+  font-size:0.68rem; font-weight:600; color:#fff;
+}
+.cc-add {
+  flex-shrink:0; width:100px; height:200px;
+  border-radius:20px; border:2px dashed var(--border);
+  background:var(--surface); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:7px;
+  cursor:pointer; color:var(--text2); font-size:0.7rem;
+  transition:background 0.2s;
+}
+.cc-add:hover { background:var(--surface2); }
+.cc-add .plus { font-size:1.4rem; }
+
+/* Due list */
+.due-list { padding:0 20px; display:flex; flex-direction:column; gap:10px; }
+.due-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px 16px;
+  display:flex; align-items:center; gap:14px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  cursor:pointer;
+}
+.due-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.due-dot.g { background:var(--green); }
+.due-dot.y { background:#f0b429; }
+.due-dot.r { background:var(--red); }
+.due-info { flex:1; }
+.due-bank { font-size:0.84rem; font-weight:600; }
+.due-sub { font-size:0.7rem; color:var(--text2); margin-top:1px; }
+.due-right { text-align:right; }
+.due-amount { font-family:'Syne',sans-serif; font-size:0.92rem; font-weight:700; }
+.due-tag { font-size:0.65rem; padding:2px 8px; border-radius:8px; font-weight:500; margin-top:3px; display:inline-block; }
+.due-tag.g { background:var(--green-bg); color:var(--green); }
+.due-tag.y { background:var(--yellow-bg); color:var(--yellow); }
+.due-tag.r { background:var(--red-bg); color:var(--red); }
+
+.empty-state { text-align:center; padding:40px 20px; color:var(--text2); }
+.empty-state .big { font-size:2.5rem; margin-bottom:10px; }
+.empty-state h3 { font-size:1rem; margin-bottom:4px; color:var(--text); }
+.empty-state p { font-size:0.8rem; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:480px;
+  background:var(--surface); border-top:1px solid var(--border);
+  display:flex; padding:10px 0 24px; z-index:50;
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; cursor:pointer; border:none; background:none; font-family:'Inter',sans-serif;
+}
+.nav-icon { font-size:1.25rem; transition:transform 0.15s; }
+.nav-label { font-size:0.6rem; color:var(--text3); font-weight:500; }
+.nav-item.active .nav-label { color:var(--accent); }
+.nav-item.active .nav-icon { transform:scale(1.1); }
+.nav-fab {
+  width:50px; height:50px; border-radius:50%;
+  background:var(--accent); color:#fff; font-size:1.5rem;
+  border:none; cursor:pointer; margin-top:-20px;
+  box-shadow:0 4px 18px rgba(0,0,0,0.28); flex-shrink:0;
+}
+
+/* ══════════ ALL CARDS PAGE ══════════ */
+#page-cards { background:var(--bg); padding-bottom:110px; }
+
+.page-topbar {
+  display:flex; align-items:center; gap:12px;
+  padding:52px 20px 20px;
+}
+.back-btn {
+  width:38px; height:38px; border-radius:50%;
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:1rem; flex-shrink:0;
+  box-shadow:0 2px 6px rgba(0,0,0,0.06);
+}
+.pt-title { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; }
+.small-add-btn {
+  margin-left:auto; background:var(--accent); color:#fff; border:none;
+  border-radius:11px; padding:9px 15px;
+  font-family:'Syne',sans-serif; font-size:0.82rem; font-weight:700; cursor:pointer;
+}
+
+.full-list { padding:0 20px; display:flex; flex-direction:column; gap:16px; }
+
+.fcard {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,0.05);
+  animation:slideUp 0.3s ease both;
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.fcard-vis {
+  height:138px; padding:18px 20px;
+  position:relative; overflow:hidden; cursor:pointer;
+}
+.fcard-vis.rupay      { background:linear-gradient(135deg,var(--rupay-a),var(--rupay-b),var(--rupay-c)); }
+.fcard-vis.visa       { background:linear-gradient(135deg,var(--visa-a),var(--visa-b),var(--visa-c)); }
+.fcard-vis.mastercard { background:linear-gradient(135deg,var(--master-a),var(--master-b),var(--master-c)); }
+.fcard-vis::before { content:'';position:absolute;top:-30px;right:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,0.06); }
+
+.fcard-bank { font-size:0.68rem; letter-spacing:2px; text-transform:uppercase; opacity:0.65; color:#fff; margin-bottom:18px; }
+.fcard-num { font-family:'Syne',sans-serif; font-size:0.82rem; letter-spacing:3px; color:rgba(255,255,255,0.88); margin-bottom:13px; }
+.fcard-bot { display:flex; justify-content:space-between; align-items:flex-end; }
+.fcard-holder { font-size:0.68rem; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.7); }
+.fcard-tbadge { font-size:0.65rem; font-weight:700; background:rgba(255,255,255,0.16); padding:3px 9px; border-radius:20px; color:#fff; }
+.fcard-actions { position:absolute; top:12px; right:12px; display:flex; gap:6px; }
+.fi-btn {
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(255,255,255,0.14); border:none;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:0.73rem; color:#fff; backdrop-filter:blur(4px);
+}
+
+.fcard-body { padding:13px 15px 15px; }
+.fcard-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:11px; }
+.fstat { background:var(--surface2); border-radius:10px; padding:9px 11px; }
+.fstat-lbl { font-size:0.6rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:3px; }
+.fstat-val { font-family:'Syne',sans-serif; font-size:0.78rem; font-weight:700; color:var(--text); word-break:break-all; overflow-wrap:anywhere; }
+.fstat-val.g { color:var(--green); }
+.fstat-val.r { color:var(--red); }
+.fstat-val.y { color:var(--yellow); }
+
+.fbar-hdr { display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text2); margin-bottom:5px; }
+.fbar { height:5px; background:var(--bg2); border-radius:10px; overflow:hidden; }
+.fbar-fill { height:100%; border-radius:10px; transition:width 0.5s cubic-bezier(.4,0,.2,1); }
+
+.expand-btn {
+  width:100%; background:none; border:none; border-top:1px solid var(--border);
+  color:var(--text2); font-family:'Inter',sans-serif; font-size:0.73rem;
+  padding:9px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;
+  transition:background 0.15s, color 0.15s;
+}
+.expand-btn:hover { background:var(--surface2); color:var(--text); }
+
+.fcard-extra { max-height:0; overflow:hidden; transition:max-height 0.3s ease; }
+.fcard-extra.open { max-height:300px; }
+.fcard-extra-inner { padding:12px 15px 15px; display:flex; flex-direction:column; gap:8px; }
+.fex-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.fex-blk { background:var(--surface2); border-radius:10px; padding:9px 12px; }
+.fex-blk.full { grid-column:1/-1; }
+.fex-lbl { font-size:0.6rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:3px; }
+.fex-val { font-size:0.8rem; font-weight:600; color:var(--text); word-break:break-all; overflow-wrap:anywhere; }
+.fex-val a { color:var(--blue); text-decoration:none; }
+
+/* ══════════ MODAL ══════════ */
+.modal-overlay {
+  position:fixed; inset:0;
+  background:rgba(26,23,20,0.55); backdrop-filter:blur(3px);
+  z-index:200; display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.25s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+  background:var(--surface); border-radius:24px 24px 0 0;
+  width:100%; max-width:480px; max-height:93vh; overflow-y:auto;
+  transform:translateY(30px); transition:transform 0.28s cubic-bezier(.4,0,.2,1);
+  padding-bottom:30px;
+}
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 0; }
+.modal-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px 12px; border-bottom:1px solid var(--border);
+  position:sticky; top:0; background:var(--surface); z-index:2;
+}
+.modal-header h2 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; }
+.close-btn {
+  width:30px; height:30px; border-radius:50%;
+  background:var(--surface2); border:1px solid var(--border);
+  cursor:pointer; font-size:0.9rem;
+  display:flex; align-items:center; justify-content:center; color:var(--text);
+}
+.modal-body { padding:16px 20px; }
+.form-group { margin-bottom:13px; }
+.form-group label { display:block; font-size:0.68rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:5px; font-weight:500; }
+.form-group input,
+.form-group select {
+  width:100%; background:var(--surface2); border:1.5px solid var(--border);
+  border-radius:11px; color:var(--text); font-family:'Inter',sans-serif;
+  font-size:0.88rem; padding:11px 13px; outline:none; transition:border-color 0.2s;
+  -webkit-appearance:none;
+}
+.form-group input:focus, .form-group select:focus { border-color:var(--accent); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.save-btn {
+  width:100%; background:var(--accent); color:#fff; border:none;
+  border-radius:13px; padding:14px;
+  font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700;
+  cursor:pointer; margin-top:6px;
+}
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HOME ══════════ -->
+<div id="page-home" class="page active">
+  <div class="home-topbar">
+    <div>
+      <div class="home-greeting">Good day 👋</div>
+      <div class="home-title">CardVault</div>
+    </div>
+    <div class="notif-btn">🔔</div>
+  </div>
+
+  <div class="net-banner">
+    <div class="nb-label">Total Credit Limit</div>
+    <div class="nb-amount" id="h-limit">₹0</div>
+    <div class="nb-row">
+      <div class="nb-stat">
+        <div class="nb-stat-label">Outstanding</div>
+        <div class="nb-stat-val" id="h-out">₹0</div>
+      </div>
+      <div class="nb-stat">
+        <div class="nb-stat-label">Available</div>
+        <div class="nb-stat-val" id="h-avail">₹0</div>
+      </div>
+      <div class="nb-stat">
+        <div class="nb-stat-label">Cards</div>
+        <div class="nb-stat-val" id="h-count">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh" style="padding-bottom:10px">
+    <div class="sh-title">Overview</div>
+  </div>
+  <div class="pills" id="h-pills"></div>
+
+  <div class="sh">
+    <div class="sh-title">My Cards</div>
+    <button class="sh-action" onclick="showPage('cards')">See all →</button>
+  </div>
+  <div class="carousel" id="h-carousel">
+    <div class="cc-add" onclick="openModal()"><div class="plus">＋</div><div>Add Card</div></div>
+  </div>
+
+  <div class="sh"><div class="sh-title">Due Soon</div></div>
+  <div class="due-list" id="h-due"></div>
+
+  <div style="height:110px"></div>
+</div>
+
+<!-- ══════════ ALL CARDS ══════════ -->
+<div id="page-cards" class="page">
+  <div class="page-topbar">
+    <button class="back-btn" onclick="showPage('home')">←</button>
+    <div class="pt-title">All Cards</div>
+    <button class="small-add-btn" onclick="openModal()">＋ Add</button>
+  </div>
+  <div class="full-list" id="fullList"></div>
+</div>
+
+<!-- ══════════ BOTTOM NAV ══════════ -->
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="showPage('home')">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">Home</div>
+  </button>
+  <button class="nav-item" id="nav-cards" onclick="showPage('cards')">
+    <div class="nav-icon">💳</div>
+    <div class="nav-label">Cards</div>
+  </button>
+  <button class="nav-fab" onclick="openModal()">＋</button>
+  <button class="nav-item" style="pointer-events:none;opacity:0.35">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">Stats</div>
+  </button>
+  <button class="nav-item" style="pointer-events:none;opacity:0.35">
+    <div class="nav-icon">⚙️</div>
+    <div class="nav-label">Settings</div>
+  </button>
+</div>
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Card</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Bank Name</label>
+        <input type="text" id="f_bank" placeholder="e.g. HDFC Bank"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Card Type</label>
+          <select id="f_type">
+            <option value="visa">Visa</option>
+            <option value="mastercard">Mastercard</option>
+            <option value="rupay">RuPay</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Last 4 Digits</label>
+          <input type="text" id="f_number" placeholder="XXXX" maxlength="4" inputmode="numeric"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Card Holder Name</label>
+        <input type="text" id="f_holder" placeholder="Your Name"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Total Limit (₹)</label>
+          <input type="number" id="f_limit" placeholder="100000" inputmode="numeric"/>
+        </div>
+        <div class="form-group">
+          <label>Outstanding (₹)</label>
+          <input type="number" id="f_outstanding" placeholder="0" inputmode="numeric"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Billing Date</label>
+          <input type="date" id="f_billing"/>
+        </div>
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="f_due"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Billing Address</label>
+        <input type="text" id="f_address" placeholder="Street, City, PIN"/>
+      </div>
+      <div class="form-group">
+        <label>Customer Care Number</label>
+        <input type="tel" id="f_care" placeholder="1800-XXX-XXXX"/>
+      </div>
+      <button class="save-btn" onclick="saveCard()">Save Card</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let cards = JSON.parse(localStorage.getItem('cardvault_v2') || '[]');
+let editingId = null;
+let curPage = 'home';
+
+const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
+const usePct = (o,l) => l ? Math.min(100, Math.round(o/l*100)) : 0;
+const barClr = p => p<40?'#1e7b4b':p<75?'#f0b429':'#c0392b';
+const tLabel = t => ({visa:'VISA',mastercard:'MC',rupay:'RuPay'})[t]||t;
+const fmtD = d => { if(!d) return '—'; const [y,m,day]=d.split('-'); return `${day} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]}`; };
+const dLeft = d => { if(!d) return null; const t=new Date(); t.setHours(0,0,0,0); return Math.ceil((new Date(d)-t)/86400000); };
+const dCls = d => d===null?'g':d<0||d<=5?'r':d<=10?'y':'g';
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const ni = document.getElementById('nav-'+name);
+  if(ni) ni.classList.add('active');
+  curPage = name;
+  if(name==='cards') renderCards();
+}
+
+function persist() {
+  localStorage.setItem('cardvault_v2', JSON.stringify(cards));
+  renderHome();
+  if(curPage==='cards') renderCards();
+}
+
+function renderHome() {
+  const lim = cards.reduce((a,c)=>a+(+c.limit||0),0);
+  const out = cards.reduce((a,c)=>a+(+c.outstanding||0),0);
+  const avl = Math.max(0,lim-out);
+
+  document.getElementById('h-limit').textContent = fmt(lim);
+  document.getElementById('h-out').textContent = fmt(out);
+  document.getElementById('h-avail').textContent = fmt(avl);
+  document.getElementById('h-count').textContent = cards.length;
+
+  const op = lim ? Math.round(out/lim*100) : 0;
+  document.getElementById('h-pills').innerHTML = `
+    <div class="pill"><div class="pill-label">Utilization</div><div class="pill-val">${op}%</div><div class="badge ${op<40?'g':op<75?'y':'r'}">${op<40?'Healthy':op<75?'Moderate':'High'}</div></div>
+    <div class="pill"><div class="pill-label">Available</div><div class="pill-val">${fmt(avl)}</div><div class="badge g">Free</div></div>
+    <div class="pill"><div class="pill-label">Outstanding</div><div class="pill-val">${fmt(out)}</div><div class="badge ${out===0?'g':'r'}">${out===0?'Clear':'Pending'}</div></div>`;
+
+  let ch = cards.map(c=>`
+    <div class="cc ${c.type}" onclick="showPage('cards')">
+      <div class="cc-owed">${fmt(c.outstanding||0)}</div>
+      <div class="cc-top">
+        <div class="cc-chip">▣</div>
+      </div>
+      <div class="cc-num">•••• •••• •••• ${c.number||'0000'}</div>
+      <div class="cc-mid">
+        <div class="cc-holder">${c.holder||'Card Holder'}</div>
+        <div class="cc-right"><div class="cc-bank">${c.bank||''}</div><div class="cc-type">${tLabel(c.type)}</div></div>
+      </div>
+      <div class="cc-dates">
+        <div class="cc-date-item">
+          <div class="cc-date-lbl">Billing</div>
+          <div class="cc-date-val">${fmtD(c.billing)||'—'}</div>
+        </div>
+        <div class="cc-date-item">
+          <div class="cc-date-lbl">Due Date</div>
+          <div class="cc-date-val" style="color:${dLeft(c.due)!==null&&dLeft(c.due)<=5?'#ffb3ae':'rgba(255,255,255,0.92)'}">${fmtD(c.due)||'—'}</div>
+        </div>
+      </div>
+    </div>`).join('');
+  ch += `<div class="cc-add" onclick="openModal()"><div class="plus">＋</div><div>Add Card</div></div>`;
+  document.getElementById('h-carousel').innerHTML = ch;
+
+  const due = document.getElementById('h-due');
+  if(!cards.length) { due.innerHTML=`<div class="empty-state"><div class="big">📋</div><h3>No cards yet</h3><p>Add a card to get started</p></div>`; return; }
+  const sorted=[...cards].sort((a,b)=>{const da=dLeft(a.due),db=dLeft(b.due);if(da===null&&db===null)return 0;if(da===null)return 1;if(db===null)return -1;return da-db;});
+  due.innerHTML=sorted.map(c=>{
+    const dl=dLeft(c.due), cls=dCls(dl);
+    const txt=dl===null?'—':dl<0?`${Math.abs(dl)}d overdue`:dl===0?'Today!':dl===1?'Tomorrow':`${dl}d left`;
+    return `<div class="due-item" onclick="showPage('cards')">
+      <div class="due-dot ${cls}"></div>
+      <div class="due-info"><div class="due-bank">${c.bank||'Card'} •••${c.number||'—'}</div><div class="due-sub">${tLabel(c.type)} · Due ${fmtD(c.due)}</div></div>
+      <div class="due-right"><div class="due-amount">${fmt(c.outstanding||0)}</div><div class="due-tag ${cls}">${txt}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderCards() {
+  const el = document.getElementById('fullList');
+  if(!cards.length){ el.innerHTML=`<div class="empty-state"><div class="big">💳</div><h3>No cards added</h3><p>Tap ＋ to add your first card</p></div>`; return; }
+  el.innerHTML = cards.map((c,i)=>{
+    const p=usePct(c.outstanding,c.limit);
+    const avl=Math.max(0,(c.limit||0)-(c.outstanding||0));
+    const bc=barClr(p);
+    const vc=p>75?'r':p>40?'y':'g';
+    return `
+    <div class="fcard" style="animation-delay:${i*0.06}s">
+      <div class="fcard-vis ${c.type}" onclick="toggleExp(${c.id})">
+        <div class="fcard-actions">
+          <button class="fi-btn" onclick="event.stopPropagation();editCard(${c.id})">✏️</button>
+          <button class="fi-btn" onclick="event.stopPropagation();delCard(${c.id})">🗑️</button>
+        </div>
+        <div class="fcard-bank">${c.bank||'Bank'}</div>
+        <div class="fcard-num">•••• •••• •••• ${c.number||'0000'}</div>
+        <div class="fcard-bot">
+          <div class="fcard-holder">${c.holder||'Card Holder'}</div>
+          <div class="fcard-tbadge">${tLabel(c.type)}</div>
+        </div>
+      </div>
+      <div class="fcard-body">
+        <div class="fcard-stats">
+          <div class="fstat"><div class="fstat-lbl">Limit</div><div class="fstat-val g">${fmt(c.limit||0)}</div></div>
+          <div class="fstat"><div class="fstat-lbl">Used</div><div class="fstat-val ${vc}">${fmt(c.outstanding||0)}</div></div>
+          <div class="fstat"><div class="fstat-lbl">Free</div><div class="fstat-val g">${fmt(avl)}</div></div>
+        </div>
+        <div class="fbar-hdr"><span>Utilization</span><span>${p}%</span></div>
+        <div class="fbar"><div class="fbar-fill" style="width:${p}%;background:${bc}"></div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleExp(${c.id})"><span id="fa-${c.id}">▼</span> Details</button>
+      <div class="fcard-extra" id="fe-${c.id}">
+        <div class="fcard-extra-inner">
+          <div class="fex-row">
+            <div class="fex-blk"><div class="fex-lbl">Billing Date</div><div class="fex-val">${fmtD(c.billing)}</div></div>
+            <div class="fex-blk"><div class="fex-lbl">Due Date</div><div class="fex-val" style="color:var(--yellow)">${fmtD(c.due)}</div></div>
+          </div>
+          <div class="fex-row">
+            <div class="fex-blk full"><div class="fex-lbl">Billing Address</div><div class="fex-val">${c.address||'—'}</div></div>
+          </div>
+          <div class="fex-row">
+            <div class="fex-blk full"><div class="fex-lbl">Customer Care</div><div class="fex-val"><a href="tel:${c.care}">${c.care||'—'}</a></div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleExp(id) {
+  const ex=document.getElementById('fe-'+id), a=document.getElementById('fa-'+id);
+  ex.classList.toggle('open'); a.textContent=ex.classList.contains('open')?'▲':'▼';
+}
+
+function openModal() {
+  editingId=null;
+  document.getElementById('modalTitle').textContent='Add New Card';
+  ['f_bank','f_holder','f_number','f_address','f_care'].forEach(id=>document.getElementById(id).value='');
+  ['f_limit','f_outstanding'].forEach(id=>document.getElementById(id).value='');
+  ['f_billing','f_due'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f_type').value='visa';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function editCard(id) {
+  const c=cards.find(x=>x.id===id); if(!c) return;
+  editingId=id;
+  document.getElementById('modalTitle').textContent='Edit Card';
+  document.getElementById('f_bank').value=c.bank||'';
+  document.getElementById('f_type').value=c.type||'visa';
+  document.getElementById('f_holder').value=c.holder||'';
+  document.getElementById('f_number').value=c.number||'';
+  document.getElementById('f_limit').value=c.limit||'';
+  document.getElementById('f_outstanding').value=c.outstanding||'';
+  document.getElementById('f_billing').value=c.billing||'';
+  document.getElementById('f_due').value=c.due||'';
+  document.getElementById('f_address').value=c.address||'';
+  document.getElementById('f_care').value=c.care||'';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function delCard(id) {
+  if(!confirm('Delete this card?')) return;
+  cards=cards.filter(c=>c.id!==id); persist();
+}
+
+function saveCard() {
+  const bank=document.getElementById('f_bank').value.trim();
+  if(!bank){alert('Please enter a bank name');return;}
+  const data={
+    bank, type:document.getElementById('f_type').value,
+    holder:document.getElementById('f_holder').value.trim(),
+    number:document.getElementById('f_number').value.trim()||'0000',
+    limit:parseFloat(document.getElementById('f_limit').value)||0,
+    outstanding:parseFloat(document.getElementById('f_outstanding').value)||0,
+    billing:document.getElementById('f_billing').value,
+    due:document.getElementById('f_due').value,
+    address:document.getElementById('f_address').value.trim(),
+    care:document.getElementById('f_care').value.trim(),
+  };
+  if(editingId!==null) cards=cards.map(c=>c.id===editingId?{...data,id:editingId}:c);
+  else { data.id=Date.now(); cards.push(data); }
+  persist(); closeModal();
+}
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// Demo data
+if(!cards.length) {
+  cards=[
+    {id:1,bank:'HDFC Bank',type:'visa',holder:'Tarik Ahmed',number:'4521',limit:150000,outstanding:42000,billing:'2026-04-15',due:'2026-05-05',address:'12, Park Street, Kolkata - 700016',care:'1800-202-6161'},
+    {id:2,bank:'SBI Card',type:'rupay',holder:'Tarik Ahmed',number:'8834',limit:80000,outstanding:71000,billing:'2026-04-20',due:'2026-04-27',address:'12, Park Street, Kolkata - 700016',care:'1860-180-1290'},
+    {id:3,bank:'ICICI Bank',type:'mastercard',holder:'Tarik Ahmed',number:'2277',limit:200000,outstanding:18000,billing:'2026-04-25',due:'2026-05-15',address:'12, Park Street, Kolkata - 700016',care:'1800-102-4242'},
+  ];
+  localStorage.setItem('cardvault_v2',JSON.stringify(cards));
+}
+renderHome();
+</script>
+</body>
+</html>
